@@ -1,157 +1,108 @@
 import java.util.*;
 
-// Asset Model
-class Asset {
-    String name;
-    double returnRate;
-    double volatility;
-
-    public Asset(String name, double returnRate, double volatility) {
-        this.name = name;
-        this.returnRate = returnRate;
-        this.volatility = volatility;
-    }
-
-    @Override
-    public String toString() {
-        return name + ":" + returnRate + "%";
-    }
-}
-
 public class Week_3_and_4 {
 
-    // ================= MERGE SORT (ASCENDING - STABLE) =================
-    public static void mergeSort(Asset[] arr, int left, int right) {
-        if (left < right) {
-            int mid = (left + right) / 2;
+    // ================= LINEAR SEARCH =================
+    public static void linearSearch(String[] arr, String target) {
+        int first = -1, last = -1;
+        int comparisons = 0;
 
-            mergeSort(arr, left, mid);
-            mergeSort(arr, mid + 1, right);
-
-            merge(arr, left, mid, right);
-        }
-    }
-
-    private static void merge(Asset[] arr, int left, int mid, int right) {
-        Asset[] temp = new Asset[right - left + 1];
-
-        int i = left, j = mid + 1, k = 0;
-
-        while (i <= mid && j <= right) {
-            // Stable condition
-            if (arr[i].returnRate <= arr[j].returnRate) {
-                temp[k++] = arr[i++];
-            } else {
-                temp[k++] = arr[j++];
+        for (int i = 0; i < arr.length; i++) {
+            comparisons++;
+            if (arr[i].equals(target)) {
+                if (first == -1) first = i;
+                last = i;
             }
         }
 
-        while (i <= mid) temp[k++] = arr[i++];
-        while (j <= right) temp[k++] = arr[j++];
-
-        for (int x = 0; x < temp.length; x++) {
-            arr[left + x] = temp[x];
-        }
+        System.out.println("Linear Search:");
+        System.out.println("First Occurrence: " + first);
+        System.out.println("Last Occurrence: " + last);
+        System.out.println("Comparisons: " + comparisons);
     }
 
-    // ================= QUICK SORT (DESC + VOL ASC) =================
-    private static final int INSERTION_THRESHOLD = 10;
+    // ================= BINARY SEARCH =================
+    public static void binarySearch(String[] arr, String target) {
+        int comparisons = 0;
 
-    public static void quickSort(Asset[] arr, int low, int high) {
-        if (high - low < INSERTION_THRESHOLD) {
-            insertionSort(arr, low, high);
-            return;
-        }
+        int first = findFirst(arr, target);
+        int last = findLast(arr, target);
 
-        if (low < high) {
-            int pivotIndex = medianOfThree(arr, low, high);
-            swap(arr, pivotIndex, high);
+        comparisons += comparisonCount;
 
-            int pi = partition(arr, low, high);
-
-            quickSort(arr, low, pi - 1);
-            quickSort(arr, pi + 1, high);
-        }
-    }
-
-    private static int partition(Asset[] arr, int low, int high) {
-        Asset pivot = arr[high];
-        int i = low - 1;
-
-        for (int j = low; j < high; j++) {
-            if (compare(arr[j], pivot) < 0) { // DESC logic
-                i++;
-                swap(arr, i, j);
-            }
-        }
-
-        swap(arr, i + 1, high);
-        return i + 1;
-    }
-
-    // Comparator: return DESC, volatility ASC
-    private static int compare(Asset a1, Asset a2) {
-        if (a1.returnRate != a2.returnRate) {
-            return Double.compare(a2.returnRate, a1.returnRate); // DESC
-        }
-        return Double.compare(a1.volatility, a2.volatility); // ASC
-    }
-
-    // Median-of-3 Pivot
-    private static int medianOfThree(Asset[] arr, int low, int high) {
-        int mid = (low + high) / 2;
-
-        Asset a = arr[low];
-        Asset b = arr[mid];
-        Asset c = arr[high];
-
-        if (compare(a, b) < 0) {
-            if (compare(b, c) < 0) return mid;
-            else if (compare(a, c) < 0) return high;
-            else return low;
+        if (first == -1) {
+            System.out.println("\nBinary Search: Not Found");
         } else {
-            if (compare(a, c) < 0) return low;
-            else if (compare(b, c) < 0) return high;
-            else return mid;
+            int count = last - first + 1;
+
+            System.out.println("\nBinary Search:");
+            System.out.println("Found at index: " + first);
+            System.out.println("Total Occurrences: " + count);
+            System.out.println("Comparisons: " + comparisons);
         }
     }
 
-    private static void insertionSort(Asset[] arr, int low, int high) {
-        for (int i = low + 1; i <= high; i++) {
-            Asset key = arr[i];
-            int j = i - 1;
+    static int comparisonCount = 0;
 
-            while (j >= low && compare(arr[j], key) > 0) {
-                arr[j + 1] = arr[j];
-                j--;
+    // Find first occurrence
+    private static int findFirst(String[] arr, String target) {
+        int low = 0, high = arr.length - 1;
+        int result = -1;
+
+        while (low <= high) {
+            comparisonCount++;
+            int mid = (low + high) / 2;
+
+            if (arr[mid].equals(target)) {
+                result = mid;
+                high = mid - 1; // search left
+            } else if (arr[mid].compareTo(target) < 0) {
+                low = mid + 1;
+            } else {
+                high = mid - 1;
             }
-            arr[j + 1] = key;
         }
+        return result;
     }
 
-    private static void swap(Asset[] arr, int i, int j) {
-        Asset temp = arr[i];
-        arr[i] = arr[j];
-        arr[j] = temp;
+    // Find last occurrence
+    private static int findLast(String[] arr, String target) {
+        int low = 0, high = arr.length - 1;
+        int result = -1;
+
+        while (low <= high) {
+            comparisonCount++;
+            int mid = (low + high) / 2;
+
+            if (arr[mid].equals(target)) {
+                result = mid;
+                low = mid + 1; // search right
+            } else if (arr[mid].compareTo(target) < 0) {
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+        return result;
     }
 
     // ================= MAIN =================
     public static void main(String[] args) {
 
-        Asset[] assets = {
-                new Asset("AAPL", 12, 5),
-                new Asset("TSLA", 8, 7),
-                new Asset("GOOG", 15, 4)
-        };
+        String[] logs = {"accB", "accA", "accB", "accC"};
 
-        // Merge Sort (Ascending)
-        Asset[] mergeSorted = assets.clone();
-        mergeSort(mergeSorted, 0, mergeSorted.length - 1);
-        System.out.println("Merge Sort (Asc): " + Arrays.toString(mergeSorted));
+        // Linear Search (unsorted)
+        linearSearch(logs, "accB");
 
-        // Quick Sort (Descending + volatility)
-        Asset[] quickSorted = assets.clone();
-        quickSort(quickSorted, 0, quickSorted.length - 1);
-        System.out.println("Quick Sort (Desc): " + Arrays.toString(quickSorted));
+        // Sort before Binary Search
+        Arrays.sort(logs);
+
+        System.out.println("\nSorted Logs: " + Arrays.toString(logs));
+
+        // Reset comparison counter
+        comparisonCount = 0;
+
+        // Binary Search
+        binarySearch(logs, "accB");
     }
 }
